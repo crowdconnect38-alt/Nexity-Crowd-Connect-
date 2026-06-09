@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Nexity Crowd Connect — Marketing Digital & Terrain</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&family=Dancing+Script:wght@700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --dark:#071c24;
+  --dark2:#0d2d3a;
+  --teal:#1a8080;
+  --teal2:#22a8a8;
+  --accent:#0fe8d8;
+  --accent2:#17c9b8;
+  --white:#fff;
+  --off:#f2fafa;
+  --gray:#6b8f98;
+  --light-border:rgba(10,200,180,.18);
+}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--white);color:#1a2e35;overflow-x:hidden}
+
+/* ─── CURSOR GLOW ─── */
+#glow{pointer-events:none;position:fixed;width:500px;height:500px;border-radius:50%;
+  background:radial-gradient(circle,rgba(15,232,216,.08) 0%,transparent 70%);
+  transform:translate(-50%,-50%);z-index:0;transition:opacity .3s}
+
+/* ─── NAV ─── */
+nav{position:fixed;top:0;width:100%;z-index:200;padding:0 5%;height:72px;
+  display:flex;align-items:center;justify-content:space-between;
+  transition:background .4s,box-shadow .4s}
+nav.scrolled{background:rgba(7,28,36,.96);backdrop-filter:blur(12px);
+  box-shadow:0 2px 32px rgba(0,0,0,.3)}
+.nav-brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+.nav-logo-mark{width:40px;height:40px;border-radius:10px;
+  background:linear-gradient(135deg,var(--teal),var(--accent));
+  display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:900;color:var(--dark)}
+.nav-brand-text{font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;color:var(--white);letter-spacing:.5px}
+.nav-brand-text span{color:var(--accent)}
+.nav-links{display:flex;gap:36px;list-style:none}
+.nav-links a{color:rgba(255,255,255,.7);text-decoration:none;font-size:.88rem;font-weight:500;
+  letter-spacing:.3px;transition:color .2s;position:relative}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:2px;
+  background:var(--accent);transition:width .3s}
+.nav-links a:hover{color:var(--white)}
+.nav-links a:hover::after{width:100%}
+.nav-cta{background:linear-gradient(135deg,var(--teal2),var(--accent));color:var(--dark);
+  padding:10px 26px;border-radius:50px;font-weight:700;font-size:.85rem;
+  text-decoration:none;transition:transform .2s,box-shadow .2s;
+  box-shadow:0 4px 20px rgba(15,232,216,.25)}
+.nav-cta:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(15,232,216,.4)}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;padding:4px}
+.hamburger span{width:24px;height:2px;background:var(--white);border-radius:2px;transition:.3s}
+.mobile-menu{display:none;position:fixed;top:72px;left:0;right:0;
+  background:rgba(7,28,36,.98);backdrop-filter:blur(16px);
+  padding:28px 5%;z-index:199;border-bottom:1px solid var(--light-border)}
+.mobile-menu.open{display:block}
+.mobile-menu a{display:block;color:rgba(255,255,255,.85);text-decoration:none;
+  font-size:1.05rem;font-weight:500;padding:14px 0;
+  border-bottom:1px solid rgba(255,255,255,.07)}
+
+/* ─── HERO ─── */
+#hero{min-height:100vh;position:relative;display:flex;align-items:center;
+  background:var(--dark);overflow:hidden;padding:100px 5% 60px}
+
+/* animated network bg */
+#network-canvas{position:absolute;inset:0;z-index:0}
+
+.hero-bg-img{position:absolute;right:0;top:0;width:55%;height:100%;
+  object-fit:cover;object-position:center;opacity:.18;z-index:1;
+  mask-image:linear-gradient(to left,rgba(0,0,0,.8) 0%,transparent 100%)}
+
+.hero-overlay{position:absolute;inset:0;z-index:2;
+  background:linear-gradient(105deg,var(--dark) 45%,transparent 100%)}
+
+.hero-content{position:relative;z-index:3;max-width:680px}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;
+  background:rgba(15,232,216,.1);border:1px solid rgba(15,232,216,.3);
+  color:var(--accent);font-size:.75rem;font-weight:600;letter-spacing:2px;
+  text-transform:uppercase;padding:7px 18px;border-radius:50px;margin-bottom:32px;
+  animation:fadeDown .8s .2s both}
+.hero-badge::before{content:'';width:8px;height:8px;border-radius:50%;
+  background:var(--accent);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.4)}}
+
+.hero-content h1{font-family:'Syne',sans-serif;font-size:clamp(2.6rem,6vw,4.8rem);
+  font-weight:800;color:var(--white);line-height:1.05;margin-bottom:12px;
+  animation:fadeUp .9s .3s both}
+.hero-content h1 .script{display:block;font-family:'Dancing Script',cursive;
+  font-size:clamp(2.2rem,5vw,4rem);color:var(--accent);font-weight:700;margin-top:4px}
+.hero-sub{color:rgba(255,255,255,.65);font-size:1.05rem;line-height:1.8;
+  max-width:520px;margin:24px 0 44px;animation:fadeUp .9s .5s both}
+.hero-sub strong{color:var(--accent2)}
+.hero-actions{display:flex;gap:16px;flex-wrap:wrap;animation:fadeUp .9s .7s both}
+.btn-glow{background:linear-gradient(135deg,var(--teal2),var(--accent));
+  color:var(--dark);padding:15px 38px;border-radius:50px;font-weight:700;
+  font-size:.95rem;text-decoration:none;transition:transform .2s,box-shadow .2s;
+  box-shadow:0 6px 28px rgba(15,232,216,.35)}
+.btn-glow:hover{transform:translateY(-3px);box-shadow:0 12px 40px rgba(15,232,216,.5)}
+.btn-outline{border:2px solid rgba(255,255,255,.3);color:var(--white);
+  padding:15px 38px;border-radius:50px;font-weight:600;font-size:.95rem;
+  text-decoration:none;transition:.25s;backdrop-filter:blur(4px)}
+.btn-outline:hover{border-color:var(--accent);background:rgba(15,232,216,.1)}
+
+/* stats bar */
+.hero-stats{position:absolute;bottom:0;left:0;right:0;z-index:3;
+  background:rgba(255,255,255,.04);backdrop-filter:blur(10px);
+  border-top:1px solid rgba(255,255,255,.08);
+  display:flex;justify-content:center;flex-wrap:wrap;animation:fadeUp .9s .9s both}
+.hero-stat{padding:28px 56px;text-align:center;border-right:1px solid rgba(255,255,255,.07)}
+.hero-stat:last-child{border-right:none}
+.hero-stat .num{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--accent)}
+.hero-stat .lbl{font-size:.78rem;color:rgba(255,255,255,.45);letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+
+/* ─── SECTION SHARED ─── */
+.section-eyebrow{font-size:.72rem;font-weight:700;letter-spacing:3px;
+  text-transform:uppercase;color:var(--teal2);margin-bottom:12px}
+.section-title{font-family:'Syne',sans-serif;font-size:clamp(1.9rem,4vw,3rem);
+  font-weight:800;color:var(--dark2);line-height:1.15}
+.section-title span{color:var(--teal2)}
+.section-sub{color:var(--gray);font-size:1rem;line-height:1.8;max-width:540px;margin-top:14px}
+
+/* ─── SERVICES ─── */
+#services{padding:120px 5%;background:var(--off)}
+.services-head{display:flex;justify-content:space-between;align-items:flex-end;
+  margin-bottom:72px;flex-wrap:wrap;gap:24px}
+.services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;max-width:1200px;margin:0 auto}
+
+.scard{background:var(--white);border-radius:20px;overflow:hidden;
+  box-shadow:0 2px 24px rgba(13,45,58,.06);transition:.3s;
+  border:1px solid transparent;position:relative}
+.scard:hover{transform:translateY(-8px);box-shadow:0 20px 56px rgba(13,45,58,.14);
+  border-color:rgba(15,232,216,.25)}
+.scard-img{width:100%;height:200px;object-fit:cover;display:block;
+  transition:transform .5s}
+.scard:hover .scard-img{transform:scale(1.05)}
+.scard-body{padding:28px 26px 30px}
+.scard-icon{width:48px;height:48px;border-radius:13px;
+  background:linear-gradient(135deg,var(--teal),var(--accent2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.3rem;margin-bottom:18px;
+  box-shadow:0 6px 18px rgba(26,128,128,.3)}
+.scard h3{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;
+  color:var(--dark2);margin-bottom:10px}
+.scard p{font-size:.9rem;color:var(--gray);line-height:1.7}
+.scard-tag{display:inline-block;margin-top:16px;font-size:.72rem;font-weight:700;
+  letter-spacing:1.5px;text-transform:uppercase;color:var(--teal2);
+  background:rgba(26,128,128,.08);padding:5px 12px;border-radius:20px}
+
+/* ─── PROCESS ─── */
+#process{padding:120px 5%;background:var(--dark);position:relative;overflow:hidden}
+#process::before{content:'';position:absolute;top:-200px;right:-200px;
+  width:600px;height:600px;border-radius:50%;
+  background:radial-gradient(circle,rgba(15,232,216,.07),transparent 70%)}
+.process-inner{max-width:1100px;margin:0 auto}
+.process-head{text-align:center;margin-bottom:80px}
+.process-head .section-eyebrow{color:var(--accent)}
+.process-head .section-title{color:var(--white)}
+.process-head .section-title span{color:var(--accent)}
+.process-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;position:relative}
+.process-steps::before{content:'';position:absolute;top:52px;left:12%;right:12%;height:2px;
+  background:linear-gradient(to right,var(--teal),var(--accent));z-index:0}
+.pstep{text-align:center;padding:0 20px;position:relative;z-index:1}
+.pstep-num{width:106px;height:106px;border-radius:50%;
+  background:linear-gradient(135deg,var(--teal),var(--accent2));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;color:var(--dark);
+  margin:0 auto 28px;box-shadow:0 0 0 8px rgba(15,232,216,.1),0 8px 30px rgba(15,232,216,.3);
+  transition:.3s}
+.pstep:hover .pstep-num{transform:scale(1.08);box-shadow:0 0 0 12px rgba(15,232,216,.15),0 12px 40px rgba(15,232,216,.4)}
+.pstep h3{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;color:var(--white);margin-bottom:10px}
+.pstep p{font-size:.87rem;color:rgba(255,255,255,.5);line-height:1.7}
+
+/* ─── ABOUT / STORY ─── */
+#about{padding:120px 5%;background:var(--white)}
+.about-wrap{max-width:1200px;margin:0 auto;display:grid;
+  grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.about-imgs{position:relative;height:520px}
+.about-img-main{position:absolute;top:0;left:0;width:78%;height:78%;
+  object-fit:cover;border-radius:24px;
+  box-shadow:0 24px 80px rgba(13,45,58,.18)}
+.about-img-accent{position:absolute;bottom:0;right:0;width:54%;height:52%;
+  object-fit:cover;border-radius:20px;
+  box-shadow:0 16px 48px rgba(13,45,58,.14);
+  border:4px solid var(--white)}
+.about-badge{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  background:linear-gradient(135deg,var(--teal),var(--accent));
+  border-radius:50%;width:90px;height:90px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  box-shadow:0 8px 32px rgba(15,232,216,.4);
+  font-family:'Syne',sans-serif;font-weight:800;color:var(--dark);z-index:2}
+.about-badge .n{font-size:1.6rem;line-height:1}
+.about-badge .l{font-size:.6rem;letter-spacing:1px;text-transform:uppercase}
+.about-text .section-sub{max-width:100%}
+.about-list{margin:32px 0;display:flex;flex-direction:column;gap:14px}
+.about-item{display:flex;align-items:flex-start;gap:14px;padding:16px 18px;
+  background:var(--off);border-radius:12px;
+  border-left:3px solid var(--accent)}
+.about-item-icon{font-size:1.2rem;flex-shrink:0;margin-top:1px}
+.about-item-text strong{display:block;font-size:.9rem;font-weight:600;color:var(--dark2);margin-bottom:2px}
+.about-item-text span{font-size:.84rem;color:var(--gray)}
+
+/* ─── TESTIMONIALS ─── */
+#testimonials{padding:120px 5%;background:var(--off)}
+.testi-head{text-align:center;margin-bottom:70px}
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;max-width:1100px;margin:0 auto}
+.tcard{background:var(--white);border-radius:20px;padding:36px 30px;
+  box-shadow:0 2px 24px rgba(13,45,58,.06);
+  transition:.3s;border:1px solid transparent;position:relative}
+.tcard:hover{transform:translateY(-6px);border-color:rgba(15,232,216,.2);
+  box-shadow:0 16px 48px rgba(13,45,58,.1)}
+.tcard-quote{font-size:3rem;color:var(--accent);line-height:1;margin-bottom:16px;font-family:Georgia,serif}
+.tcard p{font-size:.93rem;color:#4a6a75;line-height:1.8;margin-bottom:24px;font-style:italic}
+.tcard-author{display:flex;align-items:center;gap:14px}
+.tcard-avatar{width:48px;height:48px;border-radius:50%;object-fit:cover;
+  border:2px solid var(--accent)}
+.tcard-name{font-weight:700;font-size:.9rem;color:var(--dark2)}
+.tcard-role{font-size:.78rem;color:var(--gray)}
+.tcard-stars{color:#f5a623;font-size:.85rem;margin-bottom:4px}
+
+/* ─── FAQ ─── */
+#faq{padding:120px 5%;background:var(--white)}
+.faq-wrap{max-width:780px;margin:0 auto}
+.faq-head{text-align:center;margin-bottom:60px}
+.faq-item{border-bottom:1px solid rgba(13,45,58,.08);overflow:hidden}
+.faq-q{width:100%;display:flex;justify-content:space-between;align-items:center;
+  padding:22px 0;font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;
+  color:var(--dark2);cursor:pointer;background:none;border:none;text-align:left;
+  transition:color .2s}
+.faq-q:hover{color:var(--teal2)}
+.faq-q .icon{width:28px;height:28px;border-radius:50%;
+  background:var(--off);display:flex;align-items:center;justify-content:center;
+  font-size:1rem;transition:.3s;flex-shrink:0;color:var(--teal2)}
+.faq-q.open .icon{background:var(--accent);color:var(--dark);transform:rotate(45deg)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .4s ease,padding .4s}
+.faq-a.open{max-height:200px;padding-bottom:20px}
+.faq-a p{font-size:.93rem;color:var(--gray);line-height:1.8}
+
+/* ─── CTA BAND ─── */
+#cta-band{padding:100px 5%;
+  background:linear-gradient(135deg,var(--dark2) 0%,#0a3d40 50%,var(--teal) 100%);
+  text-align:center;position:relative;overflow:hidden}
+#cta-band::before{content:'';position:absolute;inset:0;
+  background:url("https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=1400&q=60")
+  center/cover no-repeat;opacity:.08}
+.cta-inner{position:relative;z-index:1}
+.cta-inner h2{font-family:'Syne',sans-serif;font-size:clamp(2rem,5vw,3.4rem);
+  font-weight:800;color:var(--white);margin-bottom:18px;line-height:1.15}
+.cta-inner h2 span{color:var(--accent)}
+.cta-inner p{color:rgba(255,255,255,.65);font-size:1.05rem;max-width:520px;
+  margin:0 auto 48px;line-height:1.8}
+
+/* ─── CONTACT ─── */
+#contact{padding:120px 5%;background:var(--dark)}
+.contact-wrap{max-width:1100px;margin:0 auto;display:grid;
+  grid-template-columns:1fr 1fr;gap:80px;align-items:start}
+.contact-left .section-eyebrow{color:var(--accent)}
+.contact-left .section-title{color:var(--white)}
+.contact-left .section-sub{color:rgba(255,255,255,.55);max-width:100%}
+.contact-infos{margin-top:44px;display:flex;flex-direction:column;gap:18px}
+.cinfo{display:flex;align-items:center;gap:18px;
+  padding:18px 22px;border-radius:14px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+  transition:.25s;text-decoration:none}
+.cinfo:hover{background:rgba(15,232,216,.08);border-color:rgba(15,232,216,.25)}
+.cinfo-icon{width:44px;height:44px;border-radius:11px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--teal),var(--accent2));
+  display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+.cinfo-label{font-size:.7rem;font-weight:700;letter-spacing:1.5px;
+  text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:3px}
+.cinfo-val{color:var(--white);font-weight:600;font-size:.95rem}
+.social-icons{display:flex;gap:12px;margin-top:32px}
+.soc{width:46px;height:46px;border-radius:50%;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--white);font-size:.85rem;font-weight:700;text-decoration:none;
+  transition:.25s;font-family:'Syne',sans-serif}
+.soc:hover{background:var(--accent);color:var(--dark);border-color:var(--accent);transform:translateY(-3px)}
+
+/* contact form */
+.contact-form{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+  border-radius:24px;padding:40px}
+.contact-form h3{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:700;
+  color:var(--white);margin-bottom:28px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.form-group{display:flex;flex-direction:column;gap:7px}
+.form-group label{font-size:.78rem;font-weight:600;letter-spacing:.5px;
+  text-transform:uppercase;color:rgba(255,255,255,.45)}
+.form-group input,.form-group textarea,.form-group select{
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+  border-radius:10px;padding:13px 16px;color:var(--white);font-size:.93rem;
+  font-family:'Inter',sans-serif;transition:.25s;outline:none;width:100%}
+.form-group input::placeholder,.form-group textarea::placeholder{color:rgba(255,255,255,.28)}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{
+  border-color:var(--accent2);background:rgba(15,232,216,.06)}
+.form-group textarea{resize:vertical;min-height:110px}
+.form-group select option{background:var(--dark2);color:var(--white)}
+.form-submit{width:100%;margin-top:20px;padding:15px;
+  background:linear-gradient(135deg,var(--teal2),var(--accent));
+  border:none;border-radius:50px;color:var(--dark);font-weight:700;
+  font-size:.95rem;cursor:pointer;font-family:'Syne',sans-serif;
+  transition:.25s;letter-spacing:.5px}
+.form-submit:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(15,232,216,.4)}
+
+/* ─── FOOTER ─── */
+footer{background:#040f14;padding:60px 5% 30px}
+.footer-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:48px;margin-bottom:56px}
+.footer-brand p{font-size:.88rem;color:rgba(255,255,255,.38);line-height:1.8;margin-top:16px;max-width:260px}
+.footer-col h4{font-family:'Syne',sans-serif;font-size:.85rem;font-weight:700;
+  color:var(--white);letter-spacing:1px;text-transform:uppercase;margin-bottom:20px}
+.footer-col a{display:block;color:rgba(255,255,255,.38);text-decoration:none;
+  font-size:.88rem;margin-bottom:10px;transition:color .2s}
+.footer-col a:hover{color:var(--accent)}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.06);padding-top:28px;
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+.footer-bottom p{font-size:.82rem;color:rgba(255,255,255,.25)}
+.footer-bottom span{color:var(--accent)}
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:none}}
+.reveal{opacity:0;transform:translateY(32px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:none}
+.reveal-left{opacity:0;transform:translateX(-40px);transition:opacity .7s ease,transform .7s ease}
+.reveal-left.visible{opacity:1;transform:none}
+.reveal-right{opacity:0;transform:translateX(40px);transition:opacity .7s ease,transform .7s ease}
+.reveal-right.visible{opacity:1;transform:none}
+
+/* delay helpers */
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}
+.d4{transition-delay:.4s}.d5{transition-delay:.5s}
+
+/* counter */
+.count-up{display:inline-block}
+
+/* toast */
+#toast{position:fixed;bottom:32px;right:32px;z-index:999;
+  background:linear-gradient(135deg,var(--teal),var(--accent));
+  color:var(--dark);padding:14px 28px;border-radius:50px;font-weight:700;
+  font-size:.9rem;box-shadow:0 8px 32px rgba(15,232,216,.4);
+  opacity:0;transform:translateY(20px);transition:.4s;pointer-events:none}
+#toast.show{opacity:1;transform:none}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:1024px){
+  .services-grid{grid-template-columns:repeat(2,1fr)}
+  .process-steps{grid-template-columns:repeat(2,1fr);gap:32px}
+  .process-steps::before{display:none}
+  .testi-grid{grid-template-columns:1fr 1fr}
+  .footer-top{grid-template-columns:1fr 1fr}
+  .about-wrap{grid-template-columns:1fr;gap:48px}
+  .about-imgs{height:380px}
+  .contact-wrap{grid-template-columns:1fr;gap:48px}
+}
+@media(max-width:768px){
+  .nav-links,.nav-cta{display:none}
+  .hamburger{display:flex}
+  .services-grid{grid-template-columns:1fr}
+  .testi-grid{grid-template-columns:1fr}
+  .process-steps{grid-template-columns:1fr}
+  .footer-top{grid-template-columns:1fr}
+  .hero-stats{display:none}
+  .form-row{grid-template-columns:1fr}
+  .services-head{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+
+<div id="glow"></div>
+<div id="toast">✅ Message envoyé avec succès !</div>
+
+<!-- CANVAS NETWORK -->
+<canvas id="network-canvas"></canvas>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-brand">
+    <div class="nav-logo-mark">N</div>
+    <div class="nav-brand-text">NEXITY <span>CC</span></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#services">Prestations</a></li>
+    <li><a href="#process">Processus</a></li>
+    <li><a href="#about">À propos</a></li>
+    <li><a href="#testimonials">Témoignages</a></li>
+    <li><a href="#faq">FAQ</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Démarrer un projet</a>
+  <button class="hamburger" id="ham" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="mobile-menu" id="mob-menu">
+  <a href="#services" onclick="closeMenu()">Prestations</a>
+  <a href="#process" onclick="closeMenu()">Processus</a>
+  <a href="#about" onclick="closeMenu()">À propos</a>
+  <a href="#testimonials" onclick="closeMenu()">Témoignages</a>
+  <a href="#faq" onclick="closeMenu()">FAQ</a>
+  <a href="#contact" onclick="closeMenu()">Contact</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <img src="https://images.unsplash.com/photo-1551434678-e076c223a692?w=1400&q=70" alt="Digital marketing" class="hero-bg-img"/>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-badge">Agence Marketing Digital & Terrain</div>
+    <h1>
+      Connecter votre marque
+      <span class="script">à votre audience</span>
+    </h1>
+    <p class="hero-sub">
+      Nous vous accompagnons avec des <strong>solutions digitales et terrain</strong> innovantes pour booster votre visibilité et accélérer votre croissance.
+    </p>
+    <div class="hero-actions">
+      <a href="#services" class="btn-glow">Découvrir nos services</a>
+      <a href="#contact" class="btn-outline">Parlons de votre projet</a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="num"><span class="count-up" data-target="120">0</span>+</div>
+      <div class="lbl">Clients accompagnés</div>
+    </div>
+    <div class="hero-stat">
+      <div class="num"><span class="count-up" data-target="98">0</span>%</div>
+      <div class="lbl">Satisfaction client</div>
+    </div>
+    <div class="hero-stat">
+      <div class="num"><span class="count-up" data-target="6">0</span></div>
+      <div class="lbl">Services proposés</div>
+    </div>
+    <div class="hero-stat">
+      <div class="num"><span class="count-up" data-target="3">0</span>+</div>
+      <div class="lbl">Ans d'expérience</div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div style="max-width:1200px;margin:0 auto">
+    <div class="services-head">
+      <div class="reveal">
+        <div class="section-eyebrow">Ce que nous faisons</div>
+        <h2 class="section-title">Nos <span>Prestations</span></h2>
+        <p class="section-sub">Six expertises complémentaires pour une présence maximale, en ligne et sur le terrain.</p>
+      </div>
+    </div>
+    <div class="services-grid">
+
+      <div class="scard reveal d1">
+        <img src="https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=600&q=70" alt="Community management" class="scard-img"/>
+        <div class="scard-body">
+          <div class="scard-icon">👥</div>
+          <h3>Community Management</h3>
+          <p>Gestion professionnelle de vos réseaux sociaux, création de contenu engageant et animation de communauté pour renforcer votre image de marque.</p>
+          <span class="scard-tag">Social Media</span>
+        </div>
+      </div>
+
+      <div class="scard reveal d2">
+        <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&q=70" alt="Tunnel de vente" class="scard-img"/>
+        <div class="scard-body">
+          <div class="scard-icon">🔄</div>
+          <h3>Création de Tunnel de Vente</h3>
+          <p>Conception de tunnels de conversion performants pour transformer vos visiteurs en prospects qualifiés et en clients fidèles.</p>
+          <span class="scard-tag">Conversion</span>
+        </div>
+      </div>
+
+      <div class="scard reveal d3">
+        <img src="https://images.unsplash.com/photo-1561070791-2526d30994b5?w=600&q=70" alt="Design print digital" class="scard-img"/>
+        <div class="scard-body">
+          <div class="scard-icon">🎨</div>
+          <h3>Conception Print & Digital</h3>
+          <p>Création de supports visuels percutants : flyers, affiches, bannières web, kits réseaux sociaux et identité visuelle complète.</p>
+          <span class="scard-tag">Design</span>
+        </div>
+      </div>
+
+      <div class="scard reveal d1">
+        <img src="https://images.unsplash.com/photo-1586892477838-2b96e85e0f96?w=600&q=70" alt="Distribution flyers" class="scard-img"/>
+        <div class="scard-body">
+          <div class="scard-icon">📮</div>
+          <h3>Distribution Flyers & Courriers</h3>
+          <p>Service terrain de distribution physique de flyers, dépôt d'offres et courriers pour toucher votre audience localement.</p>
+          <span class="scard-tag">Terrain</span>
+        </div>
+      </div>
+
+      <div class="scard reveal d2">
+        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&q=70" alt="Prospection digitale" class="scard-img"/>
+        <div class="scard-body">
+          <div class="scard-icon">🔍</div>
+          <h3>Prospection Commerciale Digitale</h3>
+          <p>Identification et approche stratégique de vos prospects cibles via LinkedIn, emailing, et autres canaux digitaux performants.</p>
+          <span class="scard-tag">Prospection</span>
+        </div>
+      </div>
+
+      <div class="scard reveal d3">
+        <img src="https://images.unsplash.com/photo-1432888498266-38ffec3eaf0a?w=600&q=70" alt="Publicité Facebook Google" class="scard-img"/>
+        <div class="scard-body">
+          <div class="scard-icon">📣</div>
+          <h3>Publicité Facebook & Google Ads</h3>
+          <p>Création et gestion de campagnes publicitaires ultra-ciblées pour maximiser votre retour sur investissement publicitaire.</p>
+          <span class="scard-tag">Publicité payante</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- PROCESSUS -->
+<section id="process">
+  <div class="process-inner">
+    <div class="process-head reveal">
+      <div class="section-eyebrow">Comment ça marche</div>
+      <h2 class="section-title">Notre <span>Processus</span></h2>
+      <p class="section-sub" style="color:rgba(255,255,255,.5);margin:14px auto 0;max-width:520px;text-align:center">
+        Une approche structurée en 4 étapes pour garantir des résultats mesurables.
+      </p>
+    </div>
+    <div class="process-steps">
+      <div class="pstep reveal d1">
+        <div class="pstep-num">01</div>
+        <h3>Analyse & Diagnostic</h3>
+        <p>Audit de votre présence actuelle, étude de votre cible et de vos concurrents pour définir la stratégie optimale.</p>
+      </div>
+      <div class="pstep reveal d2">
+        <div class="pstep-num">02</div>
+        <h3>Stratégie Personnalisée</h3>
+        <p>Élaboration d'un plan d'action sur mesure aligné sur vos objectifs commerciaux et votre budget.</p>
+      </div>
+      <div class="pstep reveal d3">
+        <div class="pstep-num">03</div>
+        <h3>Exécution & Déploiement</h3>
+        <p>Mise en œuvre des actions digitales et terrain par notre équipe d'experts dédiée à votre succès.</p>
+      </div>
+      <div class="pstep reveal d4">
+        <div class="pstep-num">04</div>
+        <h3>Suivi & Optimisation</h3>
+        <p>Reporting régulier, analyse des résultats et ajustements continus pour maximiser votre ROI.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-wrap">
+    <div class="about-imgs reveal-left">
+      <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&q=70" alt="Équipe Nexity" class="about-img-main"/>
+      <img src="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=600&q=70" alt="Travail d'équipe" class="about-img-accent"/>
+      <div class="about-badge"><span class="n">360°</span><span class="l">Marketing</span></div>
+    </div>
+    <div class="about-text reveal-right">
+      <div class="section-eyebrow">Qui sommes-nous</div>
+      <h2 class="section-title">Nexity <span>Crowd Connect</span></h2>
+      <p class="section-sub">Agence camerounaise spécialisée en marketing digital et solutions terrain. Notre mission : connecter chaque marque à son audience idéale avec des stratégies innovantes et mesurables.</p>
+      <div class="about-list">
+        <div class="about-item">
+          <div class="about-item-icon">🎯</div>
+          <div class="about-item-text">
+            <strong>Approche 360°</strong>
+            <span>Nous combinons digital et terrain pour une visibilité totale et des résultats concrets.</span>
+          </div>
+        </div>
+        <div class="about-item">
+          <div class="about-item-icon">📊</div>
+          <div class="about-item-text">
+            <strong>Résultats mesurables</strong>
+            <span>Chaque action est suivie et optimisée grâce à des reportings transparents.</span>
+          </div>
+        </div>
+        <div class="about-item">
+          <div class="about-item-icon">🤝</div>
+          <div class="about-item-text">
+            <strong>Partenariat durable</strong>
+            <span>Nous nous engageons comme de véritables partenaires de votre croissance.</span>
+          </div>
+        </div>
+      </div>
+      <a href="#contact" class="btn-glow" style="display:inline-block;margin-top:8px">Travailler avec nous</a>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div style="max-width:1100px;margin:0 auto">
+    <div class="testi-head reveal">
+      <div class="section-eyebrow">Ce qu'ils disent</div>
+      <h2 class="section-title">Témoignages <span>Clients</span></h2>
+    </div>
+    <div class="testi-grid">
+      <div class="tcard reveal d1">
+        <div class="tcard-quote">"</div>
+        <div class="tcard-stars">★★★★★</div>
+        <p>Nexity Crowd Connect a transformé notre présence en ligne. En 3 mois, notre audience a triplé et nos ventes ont augmenté de 40%. Une équipe professionnelle et réactive.</p>
+        <div class="tcard-author">
+          <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&q=70" alt="Client" class="tcard-avatar"/>
+          <div>
+            <div class="tcard-name">Jean-Pierre Mballa</div>
+            <div class="tcard-role">Directeur, TechCam Solutions</div>
+          </div>
+        </div>
+      </div>
+      <div class="tcard reveal d2">
+        <div class="tcard-quote">"</div>
+        <div class="tcard-stars">★★★★★</div>
+        <p>La campagne Facebook Ads gérée par Nexity nous a permis de générer 3x plus de leads qualifiés tout en réduisant notre coût d'acquisition. Excellent ROI !</p>
+        <div class="tcard-author">
+          <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&q=70" alt="Cliente" class="tcard-avatar"/>
+          <div>
+            <div class="tcard-name">Sandrine Nguema</div>
+            <div class="tcard-role">Fondatrice, Boutique Élégance</div>
+          </div>
+        </div>
+      </div>
+      <div class="tcard reveal d3">
+        <div class="tcard-quote">"</div>
+        <div class="tcard-stars">★★★★★</div>
+        <p>Le service de distribution terrain combiné à la stratégie digitale a créé une synergie parfaite pour notre lancement produit. Résultats au-delà de nos attentes.</p>
+        <div class="tcard-author">
+          <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&q=70" alt="Client" class="tcard-avatar"/>
+          <div>
+            <div class="tcard-name">Patrick Owona</div>
+            <div class="tcard-role">CEO, Agro-Invest Cameroun</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="faq-wrap">
+    <div class="faq-head reveal">
+      <div class="section-eyebrow">Questions fréquentes</div>
+      <h2 class="section-title">Tout ce que vous <span>voulez savoir</span></h2>
+    </div>
+    <div id="faq-list">
+      <div class="faq-item reveal">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Quels types d'entreprises accompagnez-vous ?
+          <span class="icon">+</span>
+        </button>
+        <div class="faq-a"><p>Nous accompagnons les PME, startups, commerces, associations et grandes entreprises de tous secteurs. Que vous soyez en phase de lancement ou en pleine croissance, nous adaptons nos solutions à vos besoins et votre budget.</p></div>
+      </div>
+      <div class="faq-item reveal d1">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Quels sont vos délais de mise en œuvre ?
+          <span class="icon">+</span>
+        </button>
+        <div class="faq-a"><p>Après notre séance de diagnostic (48h), nous vous soumettons une proposition sous 5 jours ouvrables. Le déploiement des premières actions démarre en général sous 2 semaines après validation de votre part.</p></div>
+      </div>
+      <div class="faq-item reveal d2">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Comment mesurez-vous les résultats ?
+          <span class="icon">+</span>
+        </button>
+        <div class="faq-a"><p>Nous établissons des KPIs clairs dès le départ (portée, leads, conversions, ROI…). Vous recevez un rapport mensuel détaillé avec les performances et les actions d'optimisation planifiées.</p></div>
+      </div>
+      <div class="faq-item reveal d3">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Proposez-vous des contrats sans engagement ?
+          <span class="icon">+</span>
+        </button>
+        <div class="faq-a"><p>Oui, nous proposons des prestations à la carte (one-shot) et des contrats mensuels renouvelables. Nous privilégions la confiance et la qualité de nos résultats comme seul engagement réel.</p></div>
+      </div>
+      <div class="faq-item reveal d4">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Travaillez-vous avec des clients hors du Cameroun ?
+          <span class="icon">+</span>
+        </button>
+        <div class="faq-a"><p>Absolument. Nos services digitaux sont accessibles partout en Afrique et à l'international. Seules les prestations terrain (distribution flyers, dépôt courriers) sont limitées géographiquement pour l'instant.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BAND -->
+<section id="cta-band">
+  <div class="cta-inner">
+    <h2 class="reveal">Prêt à faire <span>décoller</span> votre marque ?</h2>
+    <p class="reveal d1">Rejoignez les entreprises qui ont choisi Nexity Crowd Connect pour booster leur visibilité et leur croissance.</p>
+    <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap" class="reveal d2">
+      <a href="#contact" class="btn-glow">Démarrer maintenant</a>
+      <a href="tel:+237653823206" class="btn-outline">📞 Appeler directement</a>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-wrap">
+    <div class="contact-left reveal-left">
+      <div class="section-eyebrow">Travaillons ensemble</div>
+      <h2 class="section-title">Contactez-<span>nous</span></h2>
+      <p class="section-sub">Notre équipe est disponible pour discuter de votre projet et vous proposer la solution la plus adaptée.</p>
+      <div class="contact-infos">
+        <a href="tel:+237653823206" class="cinfo">
+          <div class="cinfo-icon">📞</div>
+          <div>
+            <div class="cinfo-label">Téléphone</div>
+            <div class="cinfo-val">+237 653 823 206</div>
+            <div class="cinfo-val">+237 620 510 235</div>
+          </div>
+        </a>
+        <a href="mailto:crowdconnect38@gmail.com" class="cinfo">
+          <div class="cinfo-icon">✉️</div>
+          <div>
+            <div class="cinfo-label">Email</div>
+            <div class="cinfo-val">crowdconnect38@gmail.com</div>
+          </div>
+        </a>
+        <div class="cinfo">
+          <div class="cinfo-icon">📍</div>
+          <div>
+            <div class="cinfo-label">Localisation</div>
+            <div class="cinfo-val">Cameroun</div>
+          </div>
+        </div>
+      </div>
+      <div class="social-icons">
+        <a href="#" class="soc">f</a>
+        <a href="#" class="soc">in</a>
+        <a href="#" class="soc">ig</a>
+      </div>
+    </div>
+    <div class="contact-form reveal-right">
+      <h3>Envoyez-nous un message</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Prénom</label>
+          <input type="text" placeholder="Jean"/>
+        </div>
+        <div class="form-group">
+          <label>Nom</label>
+          <input type="text" placeholder="Dupont"/>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:16px">
+        <label>Email</label>
+        <input type="email" placeholder="jean@monentreprise.com"/>
+      </div>
+      <div class="form-group" style="margin-bottom:16px">
+        <label>Service souhaité</label>
+        <select>
+          <option value="">Choisir un service…</option>
+          <option>Community Management</option>
+          <option>Création de Tunnel</option>
+          <option>Conception Print & Digital</option>
+          <option>Distribution Flyers & Courriers</option>
+          <option>Prospection Commerciale Digitale</option>
+          <option>Publicité Facebook & Google Ads</option>
+          <option>Pack complet</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Message</label>
+        <textarea placeholder="Décrivez votre projet et vos objectifs…"></textarea>
+      </div>
+      <button class="form-submit" onclick="sendForm()">Envoyer le message →</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="nav-brand" style="margin-bottom:0">
+        <div class="nav-logo-mark">N</div>
+        <div class="nav-brand-text">NEXITY <span>CC</span></div>
+      </div>
+      <p>Votre partenaire en marketing digital et terrain au Cameroun. Connecter votre marque à votre audience.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Services</h4>
+      <a href="#services">Community Management</a>
+      <a href="#services">Tunnels de Vente</a>
+      <a href="#services">Conception Print</a>
+      <a href="#services">Distribution Terrain</a>
+      <a href="#services">Prospection Digitale</a>
+      <a href="#services">Facebook & Google Ads</a>
+    </div>
+    <div class="footer-col">
+      <h4>Navigation</h4>
+      <a href="#hero">Accueil</a>
+      <a href="#process">Notre Processus</a>
+      <a href="#about">À propos</a>
+      <a href="#testimonials">Témoignages</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <a href="tel:+237653823206">+237 653 823 206</a>
+      <a href="tel:+237620510235">+237 620 510 235</a>
+      <a href="mailto:crowdconnect38@gmail.com">crowdconnect38@gmail.com</a>
+      <a href="#">Facebook</a>
+      <a href="#">LinkedIn</a>
+      <a href="#">Instagram</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 <span>Nexity Crowd Connect</span>. Tous droits réservés.</p>
+    <p style="color:rgba(255,255,255,.2)">Marketing Digital & Terrain — Cameroun</p>
+  </div>
+</footer>
+
+<script>
+// ── CURSOR GLOW ──
+const glow = document.getElementById('glow');
+document.addEventListener('mousemove', e => {
+  glow.style.left = e.clientX + 'px';
+  glow.style.top  = e.clientY + 'px';
+});
+
+// ── NAVBAR SCROLL ──
+const nav = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', scrollY > 60);
+});
+
+// ── MOBILE MENU ──
+const ham = document.getElementById('ham');
+const mob = document.getElementById('mob-menu');
+ham.onclick = () => mob.classList.toggle('open');
+function closeMenu(){ mob.classList.remove('open'); }
+
+// ── NETWORK CANVAS ──
+const canvas = document.getElementById('network-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, nodes = [];
+function resize(){ W = canvas.width = innerWidth; H = canvas.height = innerHeight; }
+resize(); window.addEventListener('resize', resize);
+for(let i=0;i<60;i++) nodes.push({
+  x:Math.random()*2000, y:Math.random()*900,
+  vx:(Math.random()-.5)*.4, vy:(Math.random()-.5)*.4,
+  r:Math.random()*2+1
+});
+function drawNetwork(){
+  ctx.clearRect(0,0,W,H);
+  nodes.forEach(n=>{ n.x+=n.vx; n.y+=n.vy;
+    if(n.x<0||n.x>W) n.vx*=-1; if(n.y<0||n.y>H) n.vy*=-1;
+  });
+  nodes.forEach((a,i)=>{ nodes.slice(i+1).forEach(b=>{
+    const d=Math.hypot(a.x-b.x,a.y-b.y);
+    if(d<160){
+      ctx.beginPath();
+      ctx.strokeStyle=`rgba(15,232,216,${.18*(1-d/160)})`;
+      ctx.lineWidth=.8; ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+    }
+  });});
+  nodes.forEach(n=>{ ctx.beginPath();
+    ctx.arc(n.x,n.y,n.r,0,Math.PI*2);
+    ctx.fillStyle='rgba(15,232,216,.55)'; ctx.fill(); });
+  requestAnimationFrame(drawNetwork);
+}
+// Only run on hero viewport
+const heroEl = document.getElementById('hero');
+const observer0 = new IntersectionObserver(e=>{
+  if(e[0].isIntersecting) drawNetwork();
+},{threshold:.01});
+observer0.observe(heroEl);
+
+// ── SCROLL REVEAL ──
+const revealEls = document.querySelectorAll('.reveal,.reveal-left,.reveal-right');
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+},{threshold:.12});
+revealEls.forEach(el=>obs.observe(el));
+
+// ── COUNT UP ──
+const counters = document.querySelectorAll('.count-up');
+let counted = false;
+const countObs = new IntersectionObserver(entries=>{
+  if(entries[0].isIntersecting && !counted){
+    counted = true;
+    counters.forEach(el=>{
+      const target = +el.dataset.target;
+      let cur = 0;
+      const step = target / 60;
+      const t = setInterval(()=>{
+        cur = Math.min(cur+step, target);
+        el.textContent = Math.floor(cur);
+        if(cur>=target) clearInterval(t);
+      },30);
+    });
+  }
+},{threshold:.5});
+if(counters.length) countObs.observe(counters[0]);
+
+// ── FAQ ──
+function toggleFaq(btn){
+  const a = btn.nextElementSibling;
+  const icon = btn.querySelector('.icon');
+  const isOpen = a.classList.contains('open');
+  document.querySelectorAll('.faq-a.open').forEach(x=>x.classList.remove('open'));
+  document.querySelectorAll('.faq-q.open').forEach(x=>x.classList.remove('open'));
+  if(!isOpen){ a.classList.add('open'); btn.classList.add('open'); }
+}
+
+// ── FORM SUBMIT ──
+function sendForm(){
+  const toast = document.getElementById('toast');
+  toast.classList.add('show');
+  setTimeout(()=>toast.classList.remove('show'), 3500);
+}
+
+// ── SMOOTH ACTIVE NAV ──
+const sections = document.querySelectorAll('section[id]');
+window.addEventListener('scroll',()=>{
+  let cur='';
+  sections.forEach(s=>{ if(scrollY>=s.offsetTop-120) cur=s.id; });
+  document.querySelectorAll('.nav-links a').forEach(a=>{
+    a.style.color = a.getAttribute('href')==='#'+cur ? 'var(--accent)' : '';
+  });
+});
+</script>
+</body>
+</html>
